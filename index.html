@@ -1,134 +1,275 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Piotr Kapelusiak | AI & Quant Engineer</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            background: #0f172a;
-            color: #fff;
-        }
-        header {
-            background: #020617;
-            padding: 40px;
-            text-align: center;
-        }
-        h1 {
-            margin: 0;
-            font-size: 40px;
-        }
-        p {
-            color: #94a3b8;
-        }
-        section {
-            padding: 40px;
-        }
-        .card {
-            background: #1e293b;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 10px;
-        }
-        a {
-            color: #38bdf8;
-            text-decoration: none;
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <h1>Piotr Kapelusiak</h1>
-    <p>AI Engineer | Quant Developer | Trading Systems</p>
-</header>
-
-<section>
-    <h2>🚀 About Me</h2>
-    <div class="card">
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Piotr Kapelusiak | AI Engineering for Financial Operations</title>
+    <meta
+      name="description"
+      content="Explore 12 engineering projects by Piotr Kapelusiak, from multilingual search and anomaly detection to automated settlement reviews."
+    />
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="projects.js"></script>
+    <script defer src="assets/land.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#projects">Skip to projects</a>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="#top"
+          ><img src="assets/mark.svg" width="38" height="34" alt="" />Piotr
+          Kapelusiak</a
+        >
+        <div id="links">
+          <a href="#projects">Projects</a><a href="#about">About</a
+          ><a href="#skills">Skills</a><a href="#contact">Contact</a>
+        </div>
+        <div class="tools">
+          <button id="theme" aria-label="Switch to light theme">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+              />
+            </svg></button
+          ><a class="git" href="https://github.com/piotr9912"
+            >GitHub
+            <span
+              ><svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <path d="M3 13 13 3M4 3h9v9" /></svg></span></a
+          ><button
+            id="menu"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="links"
+          >
+            ☰
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap intro">
+          <div class="copy">
+            <div class="micro location"><i></i> Warsaw, Poland</div>
+            <h1>Piotr<br />Kapelusiak<span>.</span></h1>
+            <p class="role">
+              AI Engineer <span>/</span> Forward Deployed Engineer
+            </p>
+            <p class="lead">
+              I build AI tools for financial operations, drawing on my
+              experience in fund accounting, reconciliations and reporting.
+            </p>
+            <div class="actions">
+              <a class="primary" href="#projects"
+                >Explore projects <span>↓</span></a
+              ><a class="secondary" href="#contact"
+                >Get in touch
+                <span
+                  ><svg
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  >
+                    <path d="M3 13 13 3M4 3h9v9" /></svg></span
+              ></a>
+            </div>
+          </div>
+          <div class="visual">
+            <canvas
+              id="earth"
+              width="1200"
+              height="1000"
+              role="img"
+              aria-label="Illustrated connections between Warsaw and global financial centres"
+            ></canvas>
+            <div class="caption">
+              <span>52.23° N &nbsp; 21.01° E</span
+              ><button id="motion" aria-label="Pause animation"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section" id="projects">
+        <div class="heading">
+          <div>
+            <div class="micro">01 / Portfolio</div>
+            <h2>Featured projects</h2>
+          </div>
+          <a href="#catalog" class="more">All 12 projects <span>↓</span></a>
+        </div>
+        <div id="featured"></div>
+        <noscript
+          ><p>
+            Browse my
+            <a href="https://github.com/piotr9912?tab=repositories"
+              >GitHub repositories</a
+            >
+            for code and walkthroughs.
+          </p></noscript
+        >
+        <div id="catalog">
+          <h3>Project directory</h3>
+          <div id="filters" aria-label="Filter projects"></div>
+          <div id="results"></div>
+        </div>
+      </section>
+      <section class="band">
+        <div class="wrap section bio">
+          <div id="about">
+            <div class="micro">02 / Background</div>
+            <h2>From finance to AI</h2>
+            <p>
+              In fund accounting and financial reporting, I worked on net asset
+              value calculations, reconciliations and regulatory reports for
+              UCITS and alternative investment funds.
+            </p>
+            <p>
+              That experience shapes the questions I ask when I build software.
+              Can an analyst trace a figure back to its source? What happens
+              when a deadline changes after approval? My projects let reviewers
+              test these situations with fictional data.
+            </p>
+            <h4>Education</h4>
+            <p>SGH Warsaw School of Economics<br />Economics · 2001–2007</p>
+            <a
+              class="more"
+              href="https://www.kaggle.com/code/piotrkapelusiak/eur-usd-lstm-vs-rf-vs-xgboost"
+              >Explore my EUR/USD model comparison on Kaggle
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              >
+                <path d="M3 13 13 3M4 3h9v9" /></svg
+            ></a>
+          </div>
+          <div id="skills">
+            <div class="micro">03 / Skills</div>
+            <h2>Technical toolkit</h2>
+            <dl>
+              <dt>Programming</dt>
+              <dd>Python, SQL, JavaScript</dd>
+              <dt>AI & retrieval</dt>
+              <dd>LangGraph, MCP, Qdrant, BM25, Whisper, Ollama</dd>
+              <dt>Machine learning</dt>
+              <dd>scikit-learn, Random Forest, Isolation Forest, SHAP</dd>
+              <dt>Applications</dt>
+              <dd>FastAPI, Playwright, REST APIs, PostgreSQL, SQLite</dd>
+              <dt>Delivery</dt>
+              <dd>Git, Docker, GitHub Actions</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section" id="contact">
+        <div class="micro">04 / Contact</div>
+        <h2>Let’s talk<span>.</span></h2>
         <p>
-        I am transitioning from a strong finance background (Fund Accounting, Financial Reporting, UCITS/AIFM)
-        into AI Engineering and Quantitative Development.
+          I’m interested in AI engineering and forward deployed roles where I
+          can work directly with financial operations teams.
         </p>
-        <p>
-        I build data-driven systems, trading strategies, and machine learning models
-        focused on financial markets and automation.
-        </p>
-        <p>
-        Currently focused on Python, machine learning, and real-world AI applications in fintech.
-        </p>
-    </div>
-</section>
-
-<section>
-    <h2>💼 Experience</h2>
-    <div class="card">
-        <p>
-        Background in Fund Accounting and Financial Reporting within banking and investment environments.
-        Experience with NAV calculations, reconciliations, regulatory reporting (UCITS/AIFM),
-        and financial data analysis.
-        </p>
-        <p>
-        Currently applying this knowledge to AI and quantitative finance projects.
-        </p>
-    </div>
-</section>
-
-<section>
-    <h2>📊 Projects</h2>
-
-    <div class="card">
-        <h3>Trading Bot (Python)</h3>
-        <p>
-        Algorithmic trading strategy using EMA, VWAP, and AI-based filtering.
-        Includes backtesting, performance metrics (Sharpe Ratio, Max Drawdown),
-        and portfolio simulation.
-        </p>
-        <a href="https://github.com/piotr9912?tab=repositories">View Projects</a>
-    </div>
-
-    <div class="card">
-        <h3>Quantitative Strategy</h3>
-        <p>
-        Data analysis and backtesting framework for financial strategies.
-        Focus on risk management, statistical metrics, and optimization.
-        </p>
-        <a href="https://www.kaggle.com/code/piotrkapelusiak/eur-usd-lstm-vs-rf-vs-xgboost" target="_blank">View Project</a>
-    </div>
-
-        <div class="card">
-        <h3>AI Market Prediction Model</h3>
-        <p>
-        Machine learning model for financial time series prediction.
-        Uses Python, data preprocessing, and model evaluation techniques.
-        </p>
-        <a href="https://www.kaggle.com/piotrkapelusiak" target="_blank">More Projects</a>
-    </div>
-
-</section>
-
-<section>
-    <h2>🧠 Skills</h2>
-    <div class="card">
-        <p>
-        Python | Machine Learning | Data Analysis | Trading Systems |
-        Financial Markets | APIs | Backtesting | SQL | Git
-        </p>
-    </div>
-</section>
-
-<section>
-    <h2>📬 +48 517 849 762 </h2>
-    <div class="card">
-        <p>Email: piotr.kapelusiak@gmail.com</p>
-        <p>GitHub: <a href="https://github.com/piotr9912">github.com/piotr9912</a></p>
-        <p>LinkedIn: https://www.linkedin.com/in/piotr-k-772a0126b/ </p>
-        <p>Kaggle: https://www.kaggle.com/piotrkapelusiak </p>
-    </div>
-</section>
-
-</body>
+        <a class="mail" href="mailto:piotr.kapelusiak@gmail.com"
+          >piotr.kapelusiak@gmail.com
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <path d="M3 13 13 3M4 3h9v9" /></svg
+        ></a>
+        <div class="social">
+          <a href="https://www.linkedin.com/in/piotr-k-772a0126b/"
+            >LinkedIn
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <path d="M3 13 13 3M4 3h9v9" /></svg></a
+          ><a href="https://github.com/piotr9912"
+            >GitHub
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <path d="M3 13 13 3M4 3h9v9" /></svg></a
+          ><a href="https://www.kaggle.com/piotrkapelusiak"
+            >Kaggle
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <path d="M3 13 13 3M4 3h9v9" /></svg
+          ></a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        © Piotr Kapelusiak <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <dialog id="detail" aria-labelledby="name">
+      <button id="close" aria-label="Close project">×</button>
+      <div class="micro" id="category"></div>
+      <h2 id="name"></h2>
+      <p id="problem"></p>
+      <h4>How it works</h4>
+      <p id="method"></p>
+      <h4>What to check in the demo</h4>
+      <p id="evidence"></p>
+      <div class="tags" id="tech"></div>
+      <a id="source" class="primary"
+        >View repository
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="M3 13 13 3M4 3h9v9" /></svg
+      ></a>
+    </dialog>
+  </body>
 </html>
