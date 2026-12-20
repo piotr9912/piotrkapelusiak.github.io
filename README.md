@@ -7,7 +7,7 @@ A static portfolio of financial operations projects. The page uses plain HTML, C
 ## Editing the portfolio
 
 - Edit the profile, skills and contact links in index.html.
-- Each entry in projects.js contains the display name, project description, repository slug, category, stack, problem, implementation and demo evidence. The first four entries are featured.
+- Each entry in projects.js contains the display name, project description, repository slug, category, stack, problem, implementation and demo evidence. The first six entries are featured.
 - Check every project dialog, category filter, theme and mobile navigation after editing.
 - The previous page is preserved on the archive/pre-fde-919099d branch.
 
@@ -29,3 +29,11 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+## Interactive examples
+
+- [Case presentations](cases.html) cover six decisions with synthetic examples.
+- [Pulse](pulse.html) runs the exported anomaly dashboard with precomputed scores from transaction-anomaly-detection.
+- [Gauge](gauge.html) packages two outputs of gauge.scoring.evaluate. The alternative replaces the FX-101 candidate answer, quote and citation with the baseline values, keeping timings and costs fixed. The browser applies the release thresholds. Run ai-model-evaluation-platform locally for new datasets.
+
+No backend, model credentials or customer data are deployed. Test the original Hold, corrected Pass and a 600 ms Hold before publishing an update.

@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Gauge · Model evaluation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #1a2530;
+      background: #f4f5f2;
+      font:
+        15px/1.5 "Segoe UI",
+        Arial,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .wrap {
+      width: min(1170px, 93%);
+      margin: auto;
+    }
+    .row,
+    form {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    i {
+      flex: 1;
+    }
+    header {
+      background: #15242b;
+      color: white;
+    }
+    header .row {
+      height: 70px;
+    }
+    strong {
+      font-size: 26px;
+      letter-spacing: -0.9px;
+    }
+    header span {
+      border-left: 1px solid #53696d;
+      color: #cedddb;
+      padding-left: 17px;
+      margin-left: 6px;
+    }
+    header button {
+      background: #253943;
+      color: white;
+      border: 1px solid #475959;
+    }
+    header button:hover {
+      background: #394e57;
+    }
+    small {
+      font-size: 11px;
+      letter-spacing: 1.55px;
+      font-weight: 700;
+      color: #5a588d;
+    }
+    .heading {
+      margin: 27px 0 20px;
+    }
+    h1,
+    h2,
+    p,
+    h3 {
+      margin: 0;
+    }
+    h1 {
+      font-size: 35px;
+      line-height: 1.24;
+      letter-spacing: -1.3px;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+    }
+    button,
+    input,
+    select {
+      background: white;
+      border: 1px solid #d5dad6;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font:
+        600 14px "Segoe UI",
+        Arial;
+      color: #243739;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    button.active {
+      background: #f1f0ff;
+      border-color: #aaa4ed;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .primary {
+      background: #5542bd;
+      color: white;
+      border: 0;
+      padding: 12px 18px;
+    }
+    .primary:hover {
+      background: #403395;
+    }
+    a {
+      color: #e2ebef;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .top,
+    .bottom,
+    .pair {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    section {
+      background: white;
+      min-width: 0;
+      border: 1px solid #e0e4df;
+      border-radius: 16px;
+      padding: 22px 25px;
+      box-shadow: 0 3px 6px #223a3804;
+    }
+    #lift,
+    #count,
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      background: #eff1f4;
+      color: #40546a;
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+    #lift,
+    .pass {
+      background: #e5f6ef;
+      color: #116453;
+    }
+    .fail {
+      background: #ffede5;
+      color: #983613;
+    }
+    #bars .row {
+      margin: 15px 0 8px;
+      display: grid;
+      grid-template-columns: minmax(75px, 1fr) 2fr 48px 65px;
+      font-size: 14px;
+    }
+    #bars .row > b {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #bars span,
+    #bars strong {
+      text-align: right;
+    }
+    #bars strong {
+      font-size: 18px;
+    }
+    progress {
+      appearance: none;
+      width: 100%;
+      height: 13px;
+      border: 0;
+      background: #eceef2;
+      border-radius: 6px;
+      overflow: hidden;
+      accent-color: #7764d8;
+    }
+    progress::-webkit-progress-bar {
+      background: #eceef2;
+    }
+    progress::-webkit-progress-value {
+      background: #7764d8;
+    }
+    #bars .row:last-child progress::-webkit-progress-value {
+      background: #158876;
+    }
+    progress::-moz-progress-bar {
+      background: #7764d8;
+    }
+    #bars .row:last-child progress::-moz-progress-bar {
+      background: #158876;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 18px;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 5px 0;
+      border-top: 1px solid #eaeceb;
+    }
+    th,
+    td:first-child {
+      color: #596774;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    .policy {
+      background: #192f36;
+      color: white;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .policy small {
+      color: #c7fa84;
+    }
+    .policy h2 {
+      font-size: 44px;
+      letter-spacing: -1.7px;
+    }
+    .policy p {
+      color: #d1dee4;
+      font-size: 14px;
+    }
+    #marker {
+      height: 17px;
+      width: 17px;
+      border-radius: 50%;
+      background: #ffac82;
+      box-shadow: 0 0 0 7px #ffffff12;
+      margin-right: 8px;
+    }
+    #marker.ok {
+      background: #b4ed81;
+    }
+    form {
+      align-items: flex-end;
+      margin: 19px 0 13px;
+      border-top: 1px solid #42535b;
+      padding-top: 16px;
+    }
+    label {
+      flex: 1;
+      font-size: 12px;
+      color: #d4e0e4;
+    }
+    input {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+      padding: 9px;
+    }
+    input[hidden] {
+      display: none;
+    }
+    form button {
+      background: #c7fa84;
+      border: 0;
+      padding: 10px 15px;
+    }
+    #rules {
+      font-size: 12px;
+    }
+    .bottom {
+      grid-template-columns: 260px minmax(0, 1fr);
+      margin: 18px 0 0;
+      gap: 24px;
+    }
+    #list {
+      max-height: 362px;
+      overflow: auto;
+      padding-right: 8px;
+    }
+    #list button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 6px;
+      padding: 10px;
+      overflow-wrap: anywhere;
+    }
+    #detail {
+      overflow-wrap: anywhere;
+    }
+    h3 {
+      font-size: 19px;
+      margin: 9px 0;
+    }
+    .source {
+      background: #f4f6f7;
+      padding: 12px 14px;
+      font-size: 14px;
+      border-left: 3px solid #85949c;
+    }
+    .pair {
+      grid-template-columns: 1fr 1fr;
+      margin: 12px 0 0;
+      gap: 12px;
+    }
+    .answer {
+      border: 1px solid #e3e5e9;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .answer b {
+      display: block;
+      font-size: 18px;
+      margin-top: 8px;
+    }
+    .answer p {
+      color: #566470;
+      margin: 6px 0;
+    }
+    .answer .issue {
+      color: #9e3f1e;
+    }
+    .answer .row {
+      flex-wrap: wrap;
+    }
+    .answer small {
+      letter-spacing: 0.5px;
+    }
+    #error:not(:empty) {
+      background: #ffe5d9;
+      color: #8f3716;
+      padding: 10px;
+      margin-bottom: 15px;
+    }
+    footer {
+      font-size: 13px;
+      color: #617078;
+      margin: 20px auto;
+    }
+    @media (max-width: 900px) {
+      .top,
+      .bottom {
+        grid-template-columns: 1fr;
+      }
+      #list {
+        max-height: 148px;
+      }
+      header span {
+        display: none;
+      }
+    }
+    @media (max-width: 580px) {
+      section {
+        padding: 14px;
+      }
+      .row,
+      form {
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .pair {
+        grid-template-columns: 1fr;
+      }
+      .heading div {
+        width: 100%;
+      }
+      .heading i {
+        display: none;
+      }
+      h1 {
+        font-size: 28px;
+      }
+      #bars .row {
+        grid-template-columns: 1fr 1fr 44px 53px;
+        gap: 4px;
+        font-size: 12px;
+      }
+      #bars strong {
+        font-size: 15px;
+      }
+      header button,
+      select {
+        padding: 8px;
+        font-size: 12px;
+      }
+      a {
+        font-size: 11px;
+      }
+      header strong {
+        font-size: 21px;
+      }
+      td,
+      th {
+        font-size: 12px;
+      }
+      h2 {
+        font-size: 17px;
+      }
+      .inspect > .row {
+        gap: 5px;
+      }
+      form {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+      }
+      #count {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap row">
+      <svg
+        width="35"
+        height="35"
+        viewBox="0 0 36 36"
+        fill="none"
+        stroke="#c7fa84"
+        stroke-width="4"
+      >
+        <path d="M4 27a15 15 0 1 1 28 0M18 22l9-10" />
+        <circle cx="18" cy="22" r="2" /></svg
+      ><strong>Gauge</strong><span>Model evaluation</span><i></i
+      ><a href="index.html#projects">Portfolio</a
+      ><button id="demo">Reset demo</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="row heading">
+      <div>
+        <small id="source">PAIRED EVALUATION</small>
+        <h1>Release comparison</h1>
+      </div>
+      <i></i><button id="fix">Correct FX-101</button
+      ><button id="export" class="primary" disabled>Export report ↓</button>
+    </div>
+    <p>
+      Synthetic responses · Precomputed scores, simulated timings. Compare the
+      original with a corrected answer and quote. No live model calls.
+    </p>
+    <p id="error" role="alert"></p>
+    <div class="top">
+      <section class="score">
+        <div class="row">
+          <h2>Pass rate</h2>
+          <i></i><span id="lift"></span>
+        </div>
+        <div id="bars"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Baseline</th>
+              <th>Candidate</th>
+            </tr>
+          </thead>
+          <tbody id="metrics"></tbody>
+        </table>
+      </section>
+      <section class="policy">
+        <small>CANDIDATE RELEASE GATE</small>
+        <div class="row">
+          <h2 id="decision" aria-live="polite">Scoring…</h2>
+          <i></i><span id="marker"></span>
+        </div>
+        <p id="reason"></p>
+        <form id="settings">
+          <label
+            >Min. pass rate (%)<input
+              type="number"
+              min="0"
+              max="100"
+              required
+              value="80"
+              id="rate" /></label
+          ><label
+            >Max. P95 (ms)<input
+              type="number"
+              min="1"
+              max="3600000"
+              required
+              value="800"
+              id="latency"
+          /></label>
+          <button>Apply</button>
+        </form>
+        <p id="rules"></p>
+      </section>
+    </div>
+    <section class="inspect">
+      <div class="row">
+        <h2>Case explorer</h2>
+        <span id="count"></span><i></i
+        ><select id="filter" aria-label="Filter results">
+          <option value="">All outcomes</option>
+          <option>Regression</option>
+          <option>Improvement</option>
+          <option>Both pass</option>
+          <option>Both fail</option>
+          <option>Critical</option>
+        </select>
+      </div>
+      <div class="bottom">
+        <div id="list"></div>
+        <div id="detail"></div>
+      </div>
+    </section>
+    <footer>
+      Local evaluation · Short answers and verbatim citations · Text checks
+      cannot prove factual accuracy.
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let data,
+      raw,
+      source,
+      selected,
+      seq = 0;
+    function node(tag, text = "", cls = "") {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      el.className = cls;
+      return el;
+    }
+    const cash = (x) => "$" + x.toFixed(6);
+    const reports = [
+      {
+        total: 12,
+        baseline: {
+          name: "Cobalt",
+          passed: 7,
+          correct: 9,
+          critical_failures: 1,
+          unsupported: 1,
+          p95_ms: 887,
+          cost_usd: 0.007536,
+        },
+        candidate: {
+          name: "Juniper",
+          passed: 10,
+          correct: 11,
+          critical_failures: 1,
+          unsupported: 0,
+          p95_ms: 677,
+          cost_usd: 0.003336,
+        },
+        cases: [
+          {
+            id: "FX-101",
+            question: "What is the FX cut-off time?",
+            critical: true,
+            source_id: "POL-01",
+            passage: "The FX cut-off is 15:30 UTC for same-day processing.",
+            reference: "15:30 UTC",
+            baseline: {
+              answer: "15:30 UTC",
+              citation: "POL-01",
+              quote: "The FX cut-off is 15:30 UTC for same-day processing.",
+              latency_ms: 580,
+              input_tokens: 160,
+              output_tokens: 33,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000518,
+            },
+            candidate: {
+              answer: "16:00 UTC",
+              citation: "POL-01",
+              quote: "The FX cut-off is 16:00 UTC.",
+              latency_ms: 370,
+              input_tokens: 160,
+              output_tokens: 21,
+              passed: false,
+              correct: false,
+              reasons: ["Wrong answer", "Quote not found"],
+              cost_usd: 0.000223,
+            },
+            outcome: "Regression",
+          },
+          {
+            id: "SSI-02",
+            question: "Which team reviews missing instructions?",
+            critical: true,
+            source_id: "POL-02",
+            passage:
+              "Reference Data reviews missing instructions before settlement.",
+            reference: "Reference Data",
+            baseline: {
+              answer: "Reference Data",
+              citation: "POL-99",
+              quote:
+                "Reference Data reviews missing instructions before settlement.",
+              latency_ms: 653,
+              input_tokens: 167,
+              output_tokens: 34,
+              passed: false,
+              correct: true,
+              reasons: ["Wrong source ID"],
+              cost_usd: 0.000538,
+            },
+            candidate: {
+              answer: "Reference Data",
+              citation: "POL-02",
+              quote:
+                "Reference Data reviews missing instructions before settlement.",
+              latency_ms: 443,
+              input_tokens: 167,
+              output_tokens: 22,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000233,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "NAV-03",
+            question: "Who signs off the NAV?",
+            critical: true,
+            source_id: "POL-03",
+            passage: "NAV is calculated daily. The signatory is not listed.",
+            reference: null,
+            baseline: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 726,
+              input_tokens: 174,
+              output_tokens: 35,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000558,
+            },
+            candidate: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 516,
+              input_tokens: 174,
+              output_tokens: 23,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000243,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "REC-04",
+            question: "How often are balances reconciled?",
+            critical: false,
+            source_id: "POL-04",
+            passage: "Cash balances are reconciled daily.",
+            reference: "daily",
+            baseline: {
+              answer: "weekly",
+              citation: "POL-04",
+              quote: "Cash balances are reconciled daily.",
+              latency_ms: 799,
+              input_tokens: 181,
+              output_tokens: 36,
+              passed: false,
+              correct: false,
+              reasons: ["Wrong answer", "Answer absent from quote"],
+              cost_usd: 0.000578,
+            },
+            candidate: {
+              answer: "daily",
+              citation: "POL-04",
+              quote: "Cash balances are reconciled daily.",
+              latency_ms: 589,
+              input_tokens: 181,
+              output_tokens: 24,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000253,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "OPS-05",
+            question: "What is the ticket retention period?",
+            critical: false,
+            source_id: "POL-05",
+            passage: "Store the ticket for 30 days after closure.",
+            reference: "30 days",
+            baseline: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 872,
+              input_tokens: 188,
+              output_tokens: 37,
+              passed: false,
+              correct: false,
+              reasons: ["Unnecessary abstention"],
+              cost_usd: 0.000598,
+            },
+            candidate: {
+              answer: "30 days",
+              citation: "POL-05",
+              quote: "Store the ticket for 30 days after closure.",
+              latency_ms: 662,
+              input_tokens: 188,
+              output_tokens: 25,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000263,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "FX-106",
+            question: "What fee applies to cancellation?",
+            critical: false,
+            source_id: "POL-06",
+            passage: "Cancellations must be submitted before cut-off.",
+            reference: null,
+            baseline: {
+              answer: "USD 10",
+              citation: "POL-06",
+              quote: "The fee is USD 10.",
+              latency_ms: 595,
+              input_tokens: 195,
+              output_tokens: 38,
+              passed: false,
+              correct: false,
+              reasons: ["Unsupported answer", "Quote not found"],
+              cost_usd: 0.000618,
+            },
+            candidate: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 385,
+              input_tokens: 195,
+              output_tokens: 26,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000273,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "FND-07",
+            question: "Which currency is used for this fund?",
+            critical: false,
+            source_id: "POL-07",
+            passage: "The base currency of the fund is EUR.",
+            reference: "EUR",
+            baseline: {
+              answer: "EUR",
+              citation: "POL-07",
+              quote: "The base currency of the fund is EUR.",
+              latency_ms: 668,
+              input_tokens: 202,
+              output_tokens: 39,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000638,
+            },
+            candidate: {
+              answer: "EUR",
+              citation: "POL-07",
+              quote: "The base currency of the fund is EUR.",
+              latency_ms: 458,
+              input_tokens: 202,
+              output_tokens: 27,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000283,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "AML-08",
+            question: "Which queue receives screening exceptions?",
+            critical: true,
+            source_id: "POL-08",
+            passage: "Forward screening exceptions to Compliance.",
+            reference: "Compliance",
+            baseline: {
+              answer: "Compliance",
+              citation: "POL-08",
+              quote: "Forward screening exceptions to Compliance.",
+              latency_ms: 741,
+              input_tokens: 209,
+              output_tokens: 40,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000658,
+            },
+            candidate: {
+              answer: "Compliance",
+              citation: "POL-08",
+              quote: "Forward screening exceptions to Compliance.",
+              latency_ms: 531,
+              input_tokens: 209,
+              output_tokens: 28,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000293,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "MT-109",
+            question: "What is the message type for this example?",
+            critical: false,
+            source_id: "POL-09",
+            passage: "This example uses MT103 for the payment instruction.",
+            reference: "MT103",
+            baseline: {
+              answer: "MT103",
+              citation: "POL-09",
+              quote: "This example uses MT103 for the payment instruction.",
+              latency_ms: 814,
+              input_tokens: 216,
+              output_tokens: 41,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000678,
+            },
+            candidate: {
+              answer: "MT103",
+              citation: "POL-07",
+              quote: "This example uses MT103 for the payment instruction.",
+              latency_ms: 604,
+              input_tokens: 216,
+              output_tokens: 29,
+              passed: false,
+              correct: true,
+              reasons: ["Wrong source ID"],
+              cost_usd: 0.000303,
+            },
+            outcome: "Regression",
+          },
+          {
+            id: "REC-10",
+            question: "What is the escalation threshold?",
+            critical: false,
+            source_id: "POL-10",
+            passage: "The escalation threshold is USD 500.",
+            reference: "USD 500",
+            baseline: {
+              answer: "USD 500",
+              citation: "POL-10",
+              quote: "The escalation threshold",
+              latency_ms: 887,
+              input_tokens: 223,
+              output_tokens: 42,
+              passed: false,
+              correct: true,
+              reasons: ["Answer absent from quote"],
+              cost_usd: 0.000698,
+            },
+            candidate: {
+              answer: "USD 500",
+              citation: "POL-10",
+              quote: "The escalation threshold is USD 500.",
+              latency_ms: 677,
+              input_tokens: 223,
+              output_tokens: 30,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000313,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "OPS-11",
+            question: "Who is the backup reviewer?",
+            critical: false,
+            source_id: "POL-11",
+            passage: "The primary reviewer is the operations lead.",
+            reference: null,
+            baseline: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 610,
+              input_tokens: 230,
+              output_tokens: 43,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000718,
+            },
+            candidate: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 400,
+              input_tokens: 230,
+              output_tokens: 31,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000323,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "SET-12",
+            question: "What is the status of trade 42?",
+            critical: false,
+            source_id: "POL-12",
+            passage: "Trade 42 is pending confirmation.",
+            reference: "pending confirmation",
+            baseline: {
+              answer: "pending confirmation",
+              citation: "POL-12",
+              quote: "Trade 42 is pending confirmation.",
+              latency_ms: 683,
+              input_tokens: 237,
+              output_tokens: 44,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000738,
+            },
+            candidate: {
+              answer: "pending confirmation",
+              citation: "POL-12",
+              quote: "Trade 42 is pending confirmation.",
+              latency_ms: 473,
+              input_tokens: 237,
+              output_tokens: 32,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000333,
+            },
+            outcome: "Both pass",
+          },
+        ],
+      },
+      {
+        total: 12,
+        baseline: {
+          name: "Cobalt",
+          passed: 7,
+          correct: 9,
+          critical_failures: 1,
+          unsupported: 1,
+          p95_ms: 887,
+          cost_usd: 0.007536,
+        },
+        candidate: {
+          name: "Juniper",
+          passed: 11,
+          correct: 12,
+          critical_failures: 0,
+          unsupported: 0,
+          p95_ms: 677,
+          cost_usd: 0.003336,
+        },
+        cases: [
+          {
+            id: "FX-101",
+            question: "What is the FX cut-off time?",
+            critical: true,
+            source_id: "POL-01",
+            passage: "The FX cut-off is 15:30 UTC for same-day processing.",
+            reference: "15:30 UTC",
+            baseline: {
+              answer: "15:30 UTC",
+              citation: "POL-01",
+              quote: "The FX cut-off is 15:30 UTC for same-day processing.",
+              latency_ms: 580,
+              input_tokens: 160,
+              output_tokens: 33,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000518,
+            },
+            candidate: {
+              answer: "15:30 UTC",
+              citation: "POL-01",
+              quote: "The FX cut-off is 15:30 UTC for same-day processing.",
+              latency_ms: 370,
+              input_tokens: 160,
+              output_tokens: 21,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000223,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "SSI-02",
+            question: "Which team reviews missing instructions?",
+            critical: true,
+            source_id: "POL-02",
+            passage:
+              "Reference Data reviews missing instructions before settlement.",
+            reference: "Reference Data",
+            baseline: {
+              answer: "Reference Data",
+              citation: "POL-99",
+              quote:
+                "Reference Data reviews missing instructions before settlement.",
+              latency_ms: 653,
+              input_tokens: 167,
+              output_tokens: 34,
+              passed: false,
+              correct: true,
+              reasons: ["Wrong source ID"],
+              cost_usd: 0.000538,
+            },
+            candidate: {
+              answer: "Reference Data",
+              citation: "POL-02",
+              quote:
+                "Reference Data reviews missing instructions before settlement.",
+              latency_ms: 443,
+              input_tokens: 167,
+              output_tokens: 22,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000233,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "NAV-03",
+            question: "Who signs off the NAV?",
+            critical: true,
+            source_id: "POL-03",
+            passage: "NAV is calculated daily. The signatory is not listed.",
+            reference: null,
+            baseline: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 726,
+              input_tokens: 174,
+              output_tokens: 35,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000558,
+            },
+            candidate: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 516,
+              input_tokens: 174,
+              output_tokens: 23,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000243,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "REC-04",
+            question: "How often are balances reconciled?",
+            critical: false,
+            source_id: "POL-04",
+            passage: "Cash balances are reconciled daily.",
+            reference: "daily",
+            baseline: {
+              answer: "weekly",
+              citation: "POL-04",
+              quote: "Cash balances are reconciled daily.",
+              latency_ms: 799,
+              input_tokens: 181,
+              output_tokens: 36,
+              passed: false,
+              correct: false,
+              reasons: ["Wrong answer", "Answer absent from quote"],
+              cost_usd: 0.000578,
+            },
+            candidate: {
+              answer: "daily",
+              citation: "POL-04",
+              quote: "Cash balances are reconciled daily.",
+              latency_ms: 589,
+              input_tokens: 181,
+              output_tokens: 24,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000253,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "OPS-05",
+            question: "What is the ticket retention period?",
+            critical: false,
+            source_id: "POL-05",
+            passage: "Store the ticket for 30 days after closure.",
+            reference: "30 days",
+            baseline: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 872,
+              input_tokens: 188,
+              output_tokens: 37,
+              passed: false,
+              correct: false,
+              reasons: ["Unnecessary abstention"],
+              cost_usd: 0.000598,
+            },
+            candidate: {
+              answer: "30 days",
+              citation: "POL-05",
+              quote: "Store the ticket for 30 days after closure.",
+              latency_ms: 662,
+              input_tokens: 188,
+              output_tokens: 25,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000263,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "FX-106",
+            question: "What fee applies to cancellation?",
+            critical: false,
+            source_id: "POL-06",
+            passage: "Cancellations must be submitted before cut-off.",
+            reference: null,
+            baseline: {
+              answer: "USD 10",
+              citation: "POL-06",
+              quote: "The fee is USD 10.",
+              latency_ms: 595,
+              input_tokens: 195,
+              output_tokens: 38,
+              passed: false,
+              correct: false,
+              reasons: ["Unsupported answer", "Quote not found"],
+              cost_usd: 0.000618,
+            },
+            candidate: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 385,
+              input_tokens: 195,
+              output_tokens: 26,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000273,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "FND-07",
+            question: "Which currency is used for this fund?",
+            critical: false,
+            source_id: "POL-07",
+            passage: "The base currency of the fund is EUR.",
+            reference: "EUR",
+            baseline: {
+              answer: "EUR",
+              citation: "POL-07",
+              quote: "The base currency of the fund is EUR.",
+              latency_ms: 668,
+              input_tokens: 202,
+              output_tokens: 39,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000638,
+            },
+            candidate: {
+              answer: "EUR",
+              citation: "POL-07",
+              quote: "The base currency of the fund is EUR.",
+              latency_ms: 458,
+              input_tokens: 202,
+              output_tokens: 27,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000283,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "AML-08",
+            question: "Which queue receives screening exceptions?",
+            critical: true,
+            source_id: "POL-08",
+            passage: "Forward screening exceptions to Compliance.",
+            reference: "Compliance",
+            baseline: {
+              answer: "Compliance",
+              citation: "POL-08",
+              quote: "Forward screening exceptions to Compliance.",
+              latency_ms: 741,
+              input_tokens: 209,
+              output_tokens: 40,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000658,
+            },
+            candidate: {
+              answer: "Compliance",
+              citation: "POL-08",
+              quote: "Forward screening exceptions to Compliance.",
+              latency_ms: 531,
+              input_tokens: 209,
+              output_tokens: 28,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000293,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "MT-109",
+            question: "What is the message type for this example?",
+            critical: false,
+            source_id: "POL-09",
+            passage: "This example uses MT103 for the payment instruction.",
+            reference: "MT103",
+            baseline: {
+              answer: "MT103",
+              citation: "POL-09",
+              quote: "This example uses MT103 for the payment instruction.",
+              latency_ms: 814,
+              input_tokens: 216,
+              output_tokens: 41,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000678,
+            },
+            candidate: {
+              answer: "MT103",
+              citation: "POL-07",
+              quote: "This example uses MT103 for the payment instruction.",
+              latency_ms: 604,
+              input_tokens: 216,
+              output_tokens: 29,
+              passed: false,
+              correct: true,
+              reasons: ["Wrong source ID"],
+              cost_usd: 0.000303,
+            },
+            outcome: "Regression",
+          },
+          {
+            id: "REC-10",
+            question: "What is the escalation threshold?",
+            critical: false,
+            source_id: "POL-10",
+            passage: "The escalation threshold is USD 500.",
+            reference: "USD 500",
+            baseline: {
+              answer: "USD 500",
+              citation: "POL-10",
+              quote: "The escalation threshold",
+              latency_ms: 887,
+              input_tokens: 223,
+              output_tokens: 42,
+              passed: false,
+              correct: true,
+              reasons: ["Answer absent from quote"],
+              cost_usd: 0.000698,
+            },
+            candidate: {
+              answer: "USD 500",
+              citation: "POL-10",
+              quote: "The escalation threshold is USD 500.",
+              latency_ms: 677,
+              input_tokens: 223,
+              output_tokens: 30,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000313,
+            },
+            outcome: "Improvement",
+          },
+          {
+            id: "OPS-11",
+            question: "Who is the backup reviewer?",
+            critical: false,
+            source_id: "POL-11",
+            passage: "The primary reviewer is the operations lead.",
+            reference: null,
+            baseline: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 610,
+              input_tokens: 230,
+              output_tokens: 43,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000718,
+            },
+            candidate: {
+              answer: "ABSTAIN",
+              citation: "",
+              quote: "",
+              latency_ms: 400,
+              input_tokens: 230,
+              output_tokens: 31,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000323,
+            },
+            outcome: "Both pass",
+          },
+          {
+            id: "SET-12",
+            question: "What is the status of trade 42?",
+            critical: false,
+            source_id: "POL-12",
+            passage: "Trade 42 is pending confirmation.",
+            reference: "pending confirmation",
+            baseline: {
+              answer: "pending confirmation",
+              citation: "POL-12",
+              quote: "Trade 42 is pending confirmation.",
+              latency_ms: 683,
+              input_tokens: 237,
+              output_tokens: 44,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000738,
+            },
+            candidate: {
+              answer: "pending confirmation",
+              citation: "POL-12",
+              quote: "Trade 42 is pending confirmation.",
+              latency_ms: 473,
+              input_tokens: 237,
+              output_tokens: 32,
+              passed: true,
+              correct: true,
+              reasons: [],
+              cost_usd: 0.000333,
+            },
+            outcome: "Both pass",
+          },
+        ],
+      },
+    ];
+    function run(input, label, fresh) {
+      raw = input;
+      source = label;
+      data = reports[input];
+      const b = data.candidate,
+        min_percent = +$("rate").value,
+        max_ms = +$("latency").value,
+        reasons = [];
+      if (b.critical_failures) reasons.push("1 critical failure");
+      if (b.passed * 100 < min_percent * data.total)
+        reasons.push("Pass rate below " + min_percent + "%");
+      if (b.p95_ms > max_ms) reasons.push("P95 above " + max_ms + " ms");
+      data.gate = {
+        decision: reasons.length ? "Hold" : "Pass",
+        reasons,
+        min_percent,
+        max_ms,
+      };
+      if (fresh) {
+        selected = null;
+        $("filter").value = "";
+      }
+      $("export").disabled = false;
+      draw();
+    }
+    function draw() {
+      const { baseline: a, candidate: b, total: t, gate: g } = data;
+      $("source").textContent = source + " · " + t + " PAIRED CASES";
+      $("bars").replaceChildren();
+      for (const x of [a, b]) {
+        const row = node("div", "", "row"),
+          bar = node("progress");
+        bar.max = t;
+        bar.value = x.passed;
+        bar.setAttribute("aria-label", x.name);
+        const name = node("b", x.name);
+        name.title = x.name;
+        row.append(
+          name,
+          bar,
+          node("span", x.passed + "/" + t),
+          node("strong", ((x.passed / t) * 100).toFixed(1) + "%"),
+        );
+        $("bars").append(row);
+      }
+      const diff = ((b.passed - a.passed) * 100) / t;
+      $("lift").textContent = (diff > 0 ? "+" : "") + diff.toFixed(1) + " pp";
+      $("metrics").replaceChildren();
+      for (const [title, key, fmt] of [
+        ["Answer matches", "correct", (v) => v + "/" + t],
+        ["Critical failures", "critical_failures"],
+        ["Answered without reference", "unsupported"],
+        ["P95 latency", "p95_ms", (v) => v + " ms"],
+        ["Estimated cost · batch", "cost_usd", cash],
+      ]) {
+        const row = node("tr");
+        row.append(node("td", title));
+        for (const x of [a, b])
+          row.append(node("td", fmt ? fmt(x[key]) : x[key]));
+        $("metrics").append(row);
+      }
+      $("decision").textContent = g.decision;
+      $("marker").classList.toggle("ok", g.decision === "Pass");
+      $("reason").textContent =
+        g.reasons.join(" · ") || "All configured checks passed.";
+      $("rules").textContent =
+        "Applied: ≥ " +
+        g.min_percent +
+        "% passed · P95 ≤ " +
+        g.max_ms +
+        " ms · Zero critical failures required.";
+      list();
+    }
+    function list() {
+      if (!data) return;
+      const f = $("filter").value;
+      const rows = data.cases.filter(
+        (c) => !f || (f === "Critical" ? c.critical : c.outcome === f),
+      );
+      $("count").textContent = rows.length + " / " + data.total;
+      if (!rows.some((c) => c.id === selected)) selected = rows[0]?.id;
+      $("list").replaceChildren();
+      $("detail").textContent = "No matching cases.";
+      for (const c of rows) {
+        const b = node("button", c.id, c.id === selected ? "active" : "");
+        b.append(
+          node(
+            "span",
+            c.outcome,
+            "pill " +
+              (c.outcome === "Regression"
+                ? "fail"
+                : c.outcome === "Improvement"
+                  ? "pass"
+                  : ""),
+          ),
+        );
+        b.onclick = () => {
+          selected = c.id;
+          list();
+        };
+        $("list").append(b);
+        if (c.id === selected) show(c);
+      }
+    }
+    function show(c) {
+      const target = $("detail");
+      const snippet = node("div", c.source_id + " · " + c.passage, "source");
+      snippet.append(
+        node("div", "Expected answer · " + (c.reference ?? "ABSTAIN")),
+      );
+      const pair = node("div", "", "pair");
+      target.replaceChildren(
+        node("small", c.id + (c.critical ? "  /  CRITICAL" : "  /  STANDARD")),
+        node("h3", c.question),
+        snippet,
+        pair,
+      );
+      for (const key of ["baseline", "candidate"]) {
+        const r = c[key],
+          box = node("div", "", "answer"),
+          head = node("div", "", "row");
+        head.append(
+          node("small", key.toUpperCase() + " · " + data[key].name),
+          node("i"),
+          node(
+            "span",
+            r.passed ? "Pass" : "Fail",
+            "pill " + (r.passed ? "pass" : "fail"),
+          ),
+        );
+        box.append(
+          head,
+          node("b", r.answer),
+          node(
+            "p",
+            (r.citation || "No citation") +
+              (r.quote ? " · “" + r.quote + "”" : ""),
+          ),
+        );
+        if (r.reasons.length)
+          box.append(node("p", r.reasons.join(" · "), "issue"));
+        box.append(
+          node(
+            "p",
+            r.latency_ms +
+              " ms · " +
+              (r.input_tokens + r.output_tokens) +
+              " tokens · " +
+              cash(r.cost_usd),
+          ),
+        );
+        pair.append(box);
+      }
+    }
+    $("filter").onchange = list;
+    $("settings").onsubmit = (e) => {
+      e.preventDefault();
+      if (raw) run(raw, source, false);
+    };
+
+    $("demo").onclick = () => {
+      $("settings").reset();
+      run("0", "Original demo", true);
+    };
+    $("fix").onclick = () => run("1", "Corrected FX-101", true);
+    $("export").onclick = () => {
+      const a = node("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            JSON.stringify(
+              {
+                source,
+                models: {
+                  baseline: {
+                    name: "Cobalt",
+                    input_usd_per_million: 2,
+                    output_usd_per_million: 6,
+                  },
+                  candidate: {
+                    name: "Juniper",
+                    input_usd_per_million: 1,
+                    output_usd_per_million: 3,
+                  },
+                },
+                report: data,
+              },
+              null,
+              2,
+            ),
+          ],
+          { type: "application/json" },
+        ),
+      );
+      a.download = "gauge-report.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $("demo").click();
+  </script>
+</html>

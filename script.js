@@ -18,6 +18,12 @@ function show(p) {
   $("evidence").textContent = p.evidence;
   tags($("tech"), p);
   $("source").href = p.url;
+  const links = $("extras");
+  links.replaceChildren();
+  if (projects.indexOf(p) < 6)
+    add(links, "a", "Case study →").href = "cases.html#" + p.name.toLowerCase();
+  if (["Pulse", "Gauge"].includes(p.name))
+    add(links, "a", "Open demo ↗").href = p.name.toLowerCase() + ".html";
   $("detail").showModal();
   $("detail").scrollTop = 0;
 }
@@ -27,7 +33,9 @@ $("detail").onclick = (e) => {
     $("detail").close();
 };
 function art(i) {
-  const c = ["#47dfff", "#b699ff", "#50f1c0", "#ffb16d"][i];
+  const c = ["#47dfff", "#b699ff", "#50f1c0", "#ffb16d", "#ff94c8", "#7dbbff"][
+    i
+  ];
   let pic = "";
   if (i === 0)
     for (let y of [42, 22, 2]) {
@@ -75,6 +83,19 @@ function art(i) {
         2 * h +
         '"/>';
     }
+  if (i === 4)
+    pic =
+      '<path stroke-width="4" d="M75 110a75 75 0 0 1 150 0 M150 110l41-52"/><circle cx="150" cy="110" r="7"/><path d="M150 35v15M97 57l11 11M203 57l-11 11"/>';
+  if (i === 5)
+    for (let y of [42, 75, 108])
+      pic +=
+        '<path d="M45 ' +
+        y +
+        'h205l-9 -9m9 9l-9 9"/><circle fill="#163a65" cx="' +
+        (y * 1.7 + 12) +
+        '" cy="' +
+        y +
+        '" r="9"/>';
   if (i === 3)
     pic =
       '<rect x="101" y="23" width="130" height="88" rx="9" fill="url(#a3)"/><rect x="70" y="40" width="135" height="86" rx="8" fill="#211e27"/><rect x="70" y="40" width="135" height="86" rx="8" fill="url(#a3)"/><path d="M70 59H205M87 76h72M87 87h51M87 98h58"/><path stroke-width="4" stroke-linecap="round" d="M82 50h.5m7 0h.5m7 0h.5"/><path d="M175 85l36 19-16 4-6 15z" fill="#fff1d2"/>';
@@ -106,7 +127,7 @@ function art(i) {
     "</g></svg>"
   );
 }
-projects.slice(0, 4).forEach((p, i) => {
+projects.slice(0, 6).forEach((p, i) => {
   let b = add($("featured"), "button", "", "card");
   b.innerHTML = art(i);
   let body = add(b, "span", "", "body");
@@ -325,7 +346,11 @@ function paint() {
   pen.fillStyle = "#06172a";
   pen.fillRect(x + R * 0.48, y - R * 0.23 - size, 5 * size, 2 * size);
   pen.fillStyle = "#96fff4";
-  pen.fillText("WARSAW", x + R * 0.48 + size * 0.7, y - R * 0.23 + size * 0.35);
+  pen.fillText(
+    "NETWORK",
+    x + R * 0.48 + size * 0.7,
+    y - R * 0.23 + size * 0.35,
+  );
   render(0);
 }
 function render(t) {

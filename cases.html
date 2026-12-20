@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>
+    Financial operations · Six engineering decisions | Piotr Kapelusiak
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #071321;
+      color: #f1f8ff;
+      font: 18px/1.48 system-ui;
+    }
+    main,
+    nav {
+      max-width: 1210px;
+      margin: auto;
+      padding: 20px 4vw;
+    }
+    nav,
+    header,
+    footer,
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    a {
+      color: #69f1ce;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    nav a,
+    button {
+      padding: 9px 13px;
+      border: 1px solid #335165;
+      border-radius: 7px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    nav a.active,
+    button:hover {
+      background: #75f3d9;
+      color: #081627;
+    }
+    nav {
+      font-size: 15px;
+      justify-content: center;
+    }
+    article {
+      display: none;
+      --c: #73f3d8;
+      background:
+        radial-gradient(ellipse at 92% 9%, #163854, transparent 58%), #0a1c2e;
+      padding: 5%;
+      border-top: 4px solid var(--c);
+    }
+    article.active {
+      display: block;
+    }
+    header,
+    small,
+    footer {
+      font: 600 14px/1.5 monospace;
+      color: var(--c);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1.16fr 1fr;
+      gap: 5%;
+      align-items: center;
+      min-height: 410px;
+    }
+    h1 {
+      font-size: clamp(34px, 3.55vw, 57px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      margin: 20px 0;
+    }
+    p {
+      color: #c2d6e5;
+    }
+    aside {
+      background: #05121ea6;
+      padding: 7%;
+      border-radius: 15px;
+    }
+    ul {
+      padding: 0;
+      margin: 20px 0 0;
+    }
+    li {
+      border-top: 1px solid #314858;
+      padding: 17px 0;
+      color: #cedfea;
+      font-size: 16px;
+    }
+    b {
+      color: white;
+      font-size: 21px;
+    }
+    li:last-child b {
+      color: var(--c);
+    }
+    footer {
+      border-top: 1px solid #314858;
+      padding-top: 20px;
+      color: #b5c9da;
+      font-size: 12px;
+    }
+    #controls {
+      justify-content: space-between;
+    }
+    #controls a {
+      color: #76eed0;
+    }
+    @media (max-width: 850px) {
+      section {
+        display: block;
+      }
+      aside {
+        margin: 20px 0;
+      }
+      nav {
+        gap: 5px;
+      }
+      nav a,
+      button {
+        padding: 6px;
+      }
+      header {
+        font-size: 12px;
+      }
+      body {
+        font-size: 16px;
+      }
+    }
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+    @media print {
+      body {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      nav {
+        display: none;
+      }
+      main {
+        max-width: none;
+        padding: 0;
+      }
+      article {
+        display: block;
+        height: 720px;
+        break-after: page;
+        padding: 65px;
+      }
+      section {
+        display: grid;
+        min-height: 510px;
+      }
+      h1 {
+        font-size: 53px;
+      }
+      p {
+        font-size: 21px;
+      }
+      aside {
+        margin: 0;
+      }
+      li {
+        font-size: 18px;
+      }
+      b {
+        font-size: 23px;
+      }
+    }
+  </style>
+  <nav>
+    <a href="#meridian">Meridian</a><a href="#atlas">Atlas</a
+    ><a href="#pulse">Pulse</a><a href="#relay">Relay</a
+    ><a href="#gauge">Gauge</a><a href="#flux">Flux</a>
+  </nav>
+  <main>
+    <article data-route="meridian" style="--c: #75f3d9">
+      <header>
+        <span>01 / Meridian &nbsp; · &nbsp; Invoice investigation</span
+        ><span>Case &nbsp; 1/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>What explains the missing PLN 1,840?</h1>
+          <p>
+            Connect five modules to trace a PDF, payments, budget rows,
+            procedure and approval in one process.
+          </p>
+          <p>
+            Trace TX-103 to ACC-89 and open the invoice line. The difference is
+            a reason to investigate. No additional payment is authorised.
+          </p>
+        </div>
+        <aside>
+          <small>Invoice FV-408</small>
+          <ul>
+            <li>Gross invoice<b>PLN 9,840</b></li>
+            <li>Linked payment<b>PLN 8,000</b></li>
+            <li>Unpaid balance<b>PLN 1,840</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="https://github.com/piotr9912/enterprise-ai-operating-system"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="meridian-review" style="--c: #75f3d9">
+      <header>
+        <span>01 / Meridian &nbsp; · &nbsp; Invoice investigation</span
+        ><span>Review &nbsp; 2/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>Keep the two variances separate</h1>
+          <p>Python · LangGraph · SQLite</p>
+          <p>
+            The workbook describes the whole department. A shared period does
+            not prove that this invoice caused the overrun. Approve only the
+            handover note and retain the rationale.
+          </p>
+        </div>
+        <aside>
+          <small>Independent evidence</small>
+          <ul>
+            <li>Invoice gap<b>PLN 1,840</b></li>
+            <li>June cost overrun<b>PLN 10,000</b></li>
+            <li>Procedure<b>AP-02</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="https://github.com/piotr9912/enterprise-ai-operating-system"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="atlas" style="--c: #c9afff">
+      <header>
+        <span>02 / Atlas &nbsp; · &nbsp; Enterprise RAG platform</span
+        ><span>Case &nbsp; 1/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>Can an analyst check the original wording?</h1>
+          <p>
+            Atlas combines multilingual vector retrieval and keyword search,
+            reranks candidates and displays the exact source lines and revision.
+            Optional generated drafts must cite retrieved text.
+          </p>
+          <p>
+            Ask in Polish, open the matching English procedure and verify the
+            revision and line numbers. The search improvement comes from queries
+            used for tuning.
+          </p>
+        </div>
+        <aside>
+          <small>Tuning set · top result</small>
+          <ul>
+            <li>Dense search<b>13 / 15</b></li>
+            <li>Hybrid + reranker<b>15 / 15</b></li>
+            <li>Abstentions<b>4 / 4</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="https://github.com/piotr9912/enterprise-rag-platform"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="atlas-review" style="--c: #c9afff">
+      <header>
+        <span>02 / Atlas &nbsp; · &nbsp; Enterprise RAG platform</span
+        ><span>Review &nbsp; 2/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>What survives a second test?</h1>
+          <p>Qdrant · ONNX · FastAPI</p>
+          <p>
+            The two methods tie on seven new answerable questions. Expand the
+            blind set before accepting extra latency. A correct passage still
+            needs a separate answer check.
+          </p>
+        </div>
+        <aside>
+          <small>Additional set · top result</small>
+          <ul>
+            <li>Dense search<b>7 / 7</b></li>
+            <li>Hybrid + reranker<b>7 / 7</b></li>
+            <li>Abstentions<b>3 / 3</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="https://github.com/piotr9912/enterprise-rag-platform"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="pulse" style="--c: #88ddff">
+      <header>
+        <span>03 / Pulse &nbsp; · &nbsp; Transaction anomaly detection</span
+        ><span>Case &nbsp; 1/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>Which alerts fit the review queue?</h1>
+          <p>
+            The experiment compares Random Forest and Isolation Forest on
+            chronological splits, with a threshold selected on validation data.
+            Each alert can be inspected in a dashboard.
+          </p>
+          <p>
+            Random Forest finds two more labelled anomalies while generating 16
+            fewer reviews. The capacity target of 5% was set on the validation
+            window.
+          </p>
+        </div>
+        <aside>
+          <small>1,200 test payments</small>
+          <ul>
+            <li>Model<b>Alerts · hits</b></li>
+            <li>Random Forest<b>42 · 34</b></li>
+            <li>Isolation Forest<b>58 · 32</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="pulse.html">Try demo ↗</a
+        ><a href="https://github.com/piotr9912/transaction-anomaly-detection"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="pulse-review" style="--c: #88ddff">
+      <header>
+        <span>03 / Pulse &nbsp; · &nbsp; Transaction anomaly detection</span
+        ><span>Review &nbsp; 2/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>What did the review team miss?</h1>
+          <p>scikit-learn · SHAP · Python</p>
+          <p>
+            Open Missed and lower the cutoff. Compare the workload with recall.
+            Use a fresh time window to evaluate any revised threshold before
+            relying on it.
+          </p>
+        </div>
+        <aside>
+          <small>Random Forest · test set</small>
+          <ul>
+            <li>True alerts<b>34</b></li>
+            <li>False alarms<b>8</b></li>
+            <li>Missed anomalies<b>22</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="pulse.html">Try demo ↗</a
+        ><a href="https://github.com/piotr9912/transaction-anomaly-detection"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="relay" style="--c: #ffc283">
+      <header>
+        <span>04 / Relay &nbsp; · &nbsp; Browser automation agent</span
+        ><span>Case &nbsp; 1/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>Can a failed trade reconcile?</h1>
+          <p>
+            Playwright collects records from two simulated portals. A
+            deterministic comparison checks currency, amount and status. An
+            Excel assignment needs human approval before saving.
+          </p>
+          <p>
+            FX-104 requires settlement follow-up even though both records agree.
+            FX-102 needs a comparison of the two sources. One combined queue
+            would obscure ownership.
+          </p>
+        </div>
+        <aside>
+          <small>Two source systems</small>
+          <ul>
+            <li>Trade<b>Desk · custody</b></li>
+            <li>FX-104<b>Failed · failed</b></li>
+            <li>FX-102<b>Pending · settled</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="https://github.com/piotr9912/ai-browser-automation-agent"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="relay-review" style="--c: #ffc283">
+      <header>
+        <span>04 / Relay &nbsp; · &nbsp; Browser automation agent</span
+        ><span>Review &nbsp; 2/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>Stop when a portal page is missing</h1>
+          <p>Playwright · LangGraph · SQLite</p>
+          <p>
+            Verify row counts and unique IDs before comparing. If a page is
+            missing, stop the run. Preview an Excel assignment and ask a
+            reviewer to confirm before saving.
+          </p>
+        </div>
+        <aside>
+          <small>Review controls</small>
+          <ul>
+            <li>Source A<b>CSV export</b></li>
+            <li>Source B<b>Paged table</b></li>
+            <li>Discrepancies<b>4</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="https://github.com/piotr9912/ai-browser-automation-agent"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="gauge" style="--c: #ffabd2">
+      <header>
+        <span>05 / Gauge &nbsp; · &nbsp; Model release decisions</span
+        ><span>Case &nbsp; 1/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>Should the faster model ship?</h1>
+          <p>
+            Score paired answers against passages and apply a critical failure
+            veto.
+          </p>
+          <p>
+            Juniper improves the pass rate by 25 percentage points. It still
+            invents an FX deadline in a critical response. The release stays on
+            hold.
+          </p>
+        </div>
+        <aside>
+          <small>Twelve paired cases</small>
+          <ul>
+            <li>Model<b>Passes · p95</b></li>
+            <li>Cobalt<b>7 / 12 · 887 ms</b></li>
+            <li>Juniper<b>10 / 12 · 677 ms</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="gauge.html">Try demo ↗</a
+        ><a href="https://github.com/piotr9912/ai-model-evaluation-platform"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="gauge-review" style="--c: #ffabd2">
+      <header>
+        <span>05 / Gauge &nbsp; · &nbsp; Model release decisions</span
+        ><span>Review &nbsp; 2/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>Correct the answer, then change the policy</h1>
+          <p>Python · Pydantic · FastAPI</p>
+          <p>
+            Select Correct FX-101. The corrected fixture passes at 800 ms. Set
+            the limit to 600 ms and apply it. The same candidate fails on
+            latency. This exercise changes a fixture, not model weights.
+          </p>
+        </div>
+        <aside>
+          <small>FX-101 · simulated timing</small>
+          <ul>
+            <li>Source<b>15:30 UTC</b></li>
+            <li>Original answer<b>16:00 UTC</b></li>
+            <li>Corrected result<b>11 / 12</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="gauge.html">Try demo ↗</a
+        ><a href="https://github.com/piotr9912/ai-model-evaluation-platform"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="flux" style="--c: #95c9ff">
+      <header>
+        <span>06 / Flux &nbsp; · &nbsp; Real-time transfer review</span
+        ><span>Case &nbsp; 1/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>What happens when a transfer arrives twice?</h1>
+          <p>
+            Deduplicate by ID in SQL and push alerts to the operator over
+            WebSockets. The default local mode uses SQLite.
+          </p>
+          <p>
+            Pause the generator and replay the latest ID. SQL uniqueness
+            protects the totals even if the consumer retries after the database
+            commit. The first payload wins.
+          </p>
+        </div>
+        <aside>
+          <small>Single replay · changes</small>
+          <ul>
+            <li>Deliveries<b>+1</b></li>
+            <li>Duplicates<b>+1</b></li>
+            <li>Unique transfers<b>0</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="https://github.com/piotr9912/real-time-financial-intelligence"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+    <article data-route="flux-review" style="--c: #95c9ff">
+      <header>
+        <span>06 / Flux &nbsp; · &nbsp; Real-time transfer review</span
+        ><span>Review &nbsp; 2/2</span>
+      </header>
+      <section>
+        <div>
+          <h1>Where does the alert window end?</h1>
+          <p>Kafka · PostgreSQL · Redis</p>
+          <p>
+            Send five rapid transfers. Inspect the fifth and mark it reviewed in
+            a second tab. A transfer exactly ten seconds old is excluded. The
+            alert is a review rule, not a fraud verdict.
+          </p>
+        </div>
+        <aside>
+          <small>AC-900 · quiet for 10 s</small>
+          <ul>
+            <li>New transfers<b>5</b></li>
+            <li>Window<b>(t − 10 s, t]</b></li>
+            <li>New alerts<b>1</b></li>
+          </ul>
+        </aside>
+      </section>
+      <footer>
+        <span>Piotr Kapelusiak &nbsp; / &nbsp; Synthetic demo</span
+        ><a href="https://github.com/piotr9912/real-time-financial-intelligence"
+          >Source code ↗</a
+        >
+      </footer>
+    </article>
+  </main>
+  <nav id="controls">
+    <a href="index.html#projects">← Portfolio</a
+    ><button onclick="move(-1)">Previous</button><span id="position"></span
+    ><button onclick="move(1)">Next →</button>
+  </nav>
+  <script>
+    const pages = [...document.querySelectorAll("article")];
+    let current;
+    function show() {
+      current = Math.max(
+        0,
+        pages.findIndex((p) => p.dataset.route === location.hash.slice(1)),
+      );
+      pages.forEach((p, i) => p.classList.toggle("active", i === current));
+      document
+        .querySelectorAll("nav:first-of-type a")
+        .forEach((a, i) =>
+          a.classList.toggle("active", i === Math.floor(current / 2)),
+        );
+      document.querySelector("#position").textContent =
+        current + 1 + " / " + pages.length;
+      scrollTo(0, 0);
+    }
+    function move(step) {
+      location.hash =
+        pages[(current + step + pages.length) % pages.length].dataset.route;
+    }
+    onhashchange = show;
+    onkeydown = (e) => {
+      if (e.key === "ArrowRight") move(1);
+      if (e.key === "ArrowLeft") move(-1);
+    };
+    show();
+  </script>
+</html>
